@@ -1,21 +1,32 @@
-export type ReaderSensoryTheme = "void" | "graphite" | "paper";
+export type ReaderSensoryTheme = "void" | "charcoal" | "paper";
 
-export type FontProfile = "sans" | "dyslexic";
+export type FontProfile = "sans" | "mono" | "dyslexic";
 
-export type ReaderMode = "scroll" | "cards";
+export type ReaderMode = "stream" | "cards";
+
+export type BionicIntensity = "off" | "light" | "strong";
+
+export type CognitiveLoadLevel = "low" | "moderate" | "high";
 
 export type NoiseColor = "brown" | "pink";
 
 export interface SensorySettings {
   theme: ReaderSensoryTheme;
   fontProfile: FontProfile;
-  bionicEnabled: boolean;
-  bionicIntensity: number; // 0.3 to 0.65
-  fontSizeRem: number; // 1.0 to 1.65
+  bionicIntensity: BionicIntensity;
+  fontSizePx: number; // 16 to 28
   lineHeight: number; // 1.4 to 2.2
   letterSpacingEm: number; // 0 to 0.12
+  columnWidthCh: number; // 55 to 75
   readerMode: ReaderMode;
-  reducedMotionOverride: boolean;
+  focusRulerEnabled: boolean;
+}
+
+export interface DemoTextPreset {
+  id: string;
+  label: string;
+  tag: string;
+  text: string;
 }
 
 export interface SensoryPreset {
@@ -31,6 +42,17 @@ export interface BionicToken {
   lead: string;
   tail: string;
   isWord: boolean;
+}
+
+export interface TextMetrics {
+  wordCount: number;
+  sentenceCount: number;
+  estimatedMinutes: number;
+  readingTimeLabel: string;
+  cognitiveLoad: CognitiveLoadLevel;
+  cognitiveLoadLabel: string;
+  avgWordsPerSentence: number;
+  avgWordLength: number;
 }
 
 export interface SpeechState {

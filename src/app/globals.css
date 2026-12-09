@@ -39,6 +39,7 @@
   /* Scoped Cognitive Reader Sensory Surface Defaults (Void) */
   --reader-bg: #000000;
   --reader-fg: #ffffff;
+  --reader-tail: #a3a3a3;
   --reader-muted: #a3a3a3;
   --reader-border: #262626;
   --reader-focus: #ffffff;
@@ -80,33 +81,42 @@ body {
 [data-reader-theme="void"] {
   --reader-bg: #000000;
   --reader-fg: #ffffff;
+  --reader-tail: #a3a3a3;
   --reader-muted: #a3a3a3;
   --reader-border: #262626;
   --reader-focus: #ffffff;
 }
 
-[data-reader-theme="graphite"] {
-  --reader-bg: #0a0a0a;
-  --reader-fg: #ededed;
+[data-reader-theme="charcoal"] {
+  --reader-bg: #141414;
+  --reader-fg: #ffffff;
+  --reader-tail: #a3a3a3;
   --reader-muted: #a3a3a3;
   --reader-border: #262626;
   --reader-focus: #ffffff;
 }
 
 [data-reader-theme="paper"] {
-  --reader-bg: #f5f2eb;
+  --reader-bg: #f4f1ea;
   --reader-fg: #171614;
+  --reader-tail: #6b655b;
   --reader-muted: #57534e;
-  --reader-border: #b8b0a0;
+  --reader-border: #c5beb0;
   --reader-focus: #171614;
   --ne-focus-ring: #171614;
 }
 
-/* Dyslexia Typography Mode */
+/* Reader Typography Profiles */
+.font-sans-mode {
+  font-family: var(--font-sans);
+}
+
+.font-mono-mode {
+  font-family: var(--font-mono);
+}
+
 .font-dyslexic-mode {
   font-family: "OpenDyslexic", var(--font-sans);
-  letter-spacing: 0.03em;
-  word-spacing: 0.08em;
 }
 
 /* Visually Hidden Utility (with :focus-within opt-out for skip links) */

@@ -2,7 +2,7 @@
 
 import { Play, Pause, Square } from "lucide-react";
 import { useSpeech } from "@/hooks";
-import { SAMPLE_READING_PARAGRAPHS } from "@/lib/presets";
+import { DEMO_TEXT_PRESETS } from "@/lib/presets";
 import {
   Button,
   Card,
@@ -20,7 +20,7 @@ export interface SpeechReaderProps {
  * Monochrome Web Speech API text-to-speech controller with tempo calibration.
  */
 export function SpeechReader({
-  text = SAMPLE_READING_PARAGRAPHS.join(" "),
+  text = DEMO_TEXT_PRESETS[0].text,
 }: SpeechReaderProps) {
   const { supported, speaking, paused, rate, setRate, speak, togglePause, stop } =
     useSpeech();

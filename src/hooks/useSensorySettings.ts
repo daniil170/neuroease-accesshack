@@ -4,7 +4,7 @@ import { useCallback, useSyncExternalStore } from "react";
 import { DEFAULT_SENSORY_SETTINGS } from "@/lib/presets";
 import type { SensoryPreset, SensorySettings } from "@/lib/types";
 
-const STORAGE_KEY = "neuroease:sensory-settings:v1";
+const STORAGE_KEY = "neuroease:sensory-settings:v2";
 const listeners = new Set<() => void>();
 
 let cachedRaw: string | null = null;

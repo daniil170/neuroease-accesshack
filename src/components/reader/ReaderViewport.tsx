@@ -1,155 +1,104 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronLeft, ChevronRight, Layers, AlignLeft } from "lucide-react";
-import { SAMPLE_READING_PARAGRAPHS } from "@/lib/presets";
-import type { SensorySettings } from "@/lib/types";
+import { useId } from "react";
+import { AlignLeft, Layers } from "lucide-react";
+import type { ReaderMode, SensorySettings } from "@/lib/types";
 import { cn } from "@/lib/cn";
-import { Button } from "@/components/ui";
-import { BionicText } from "./BionicText";
+import { ChunkedCardsReader } from "./ChunkedCardsReader";
+import { StreamReader } from "./StreamReader";
 
 export interface ReaderViewportProps {
+  text: string;
+  resetToken: number;
   settings: SensorySettings;
-  paragraphs?: string[];
-  onToggleMode?: () => void;
+  onModeChange: (mode: ReaderMode) => void;
+  onToggleFocusRuler: () => void;
 }
 
 /**
- * Isolated cognitive reading surface supporting scroll and card modes with scoped sensory themes.
+ * Isolated cognitive reading surface toggling cleanly between Stream Mode and Chunked Cards Mode.
  */
 export function ReaderViewport({
+  text,
+  resetToken,
   settings,
-  paragraphs = SAMPLE_READING_PARAGRAPHS,
-  onToggleMode,
+  onModeChange,
+  onToggleFocusRuler,
 }: ReaderViewportProps) {
-  const [cardIndex, setCardIndex] = useState(0);
-  const safeIndex = Math.min(cardIndex, Math.max(0, paragraphs.length - 1));
-  const isCardMode = settings.readerMode === "cards";
+  const streamTabId = useId();
+  const cardsTabId = useId();
 
   return (
-    <div
-      data-reader-theme={settings.theme}
-      className={cn(
-        "rounded-2xl border p-6 sm:p-8 transition-colors duration-200",
-        settings.fontProfile === "dyslexic" && "font-dyslexic-mode"
-      )}
-      style={{
-        backgroundColor: "var(--reader-bg)",
-        color: "var(--reader-fg)",
-        borderColor: "var(--reader-border)",
-      }}
-    >
-      <div
-        className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b"
-        style={{ borderColor: "var(--reader-border)" }}
-      >
-        <div className="flex items-center gap-2">
-          <span
-            className="text-xs font-mono uppercase tracking-[0.14em]"
-            style={{ color: "var(--reader-muted)" }}
-          >
-            {isCardMode
-              ? `Карточка ${safeIndex + 1} / ${paragraphs.length}`
-              : `Непрерывный поток · ${paragraphs.length} абз.`}
-          </span>
-        </div>
-
-        {onToggleMode && (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label="Режим отображения текста"
+          className="inline-flex rounded-xl border border-[#262626] bg-[#0A0A0A] p-1"
+        >
           <button
+            id={streamTabId}
             type="button"
-            onClick={onToggleMode}
-            className="inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 min-h-9 text-xs font-medium cursor-pointer transition-opacity hover:opacity-80"
-            style={{
-              borderColor: "var(--reader-border)",
-              color: "var(--reader-fg)",
-            }}
-          >
-            {isCardMode ? (
-              <>
-                <AlignLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Лента</span>
-              </>
-            ) : (
-              <>
-                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Карточки</span>
-              </>
+            role="tab"
+            aria-selected={settings.readerMode === "stream"}
+            onClick={() => onModeChange("stream")}
+            className={cn(
+              "relative inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 min-h-9 text-xs font-medium transition-colors duration-150 cursor-pointer",
+              settings.readerMode === "stream"
+                ? "border-white bg-white text-black after:absolute after:inset-x-3 after:bottom-0.5 after:border-b-2 after:border-current"
+                : "border-transparent text-[#A3A3A3] hover:text-white"
             )}
+          >
+            <AlignLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Stream Mode (Поток)</span>
           </button>
-        )}
+
+          <button
+            id={cardsTabId}
+            type="button"
+            role="tab"
+            aria-selected={settings.readerMode === "cards"}
+            onClick={() => onModeChange("cards")}
+            className={cn(
+              "relative inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 min-h-9 text-xs font-medium transition-colors duration-150 cursor-pointer",
+              settings.readerMode === "cards"
+                ? "border-white bg-white text-black after:absolute after:inset-x-3 after:bottom-0.5 after:border-b-2 after:border-current"
+                : "border-transparent text-[#A3A3A3] hover:text-white"
+            )}
+          >
+            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Chunked Cards (Карточки)</span>
+          </button>
+        </div>
       </div>
 
-      <article
-        className="max-w-[64ch] space-y-5 text-pretty"
+      <section
+        role="tabpanel"
+        aria-labelledby={
+          settings.readerMode === "stream" ? streamTabId : cardsTabId
+        }
+        data-reader-theme={settings.theme}
+        className="rounded-2xl border p-6 sm:p-8 transition-colors duration-200"
         style={{
-          fontSize: `${settings.fontSizeRem}rem`,
-          lineHeight: settings.lineHeight,
-          letterSpacing:
-            settings.fontProfile === "dyslexic"
-              ? `${Math.max(0.03, settings.letterSpacingEm)}em`
-              : `${settings.letterSpacingEm}em`,
+          backgroundColor: "var(--reader-bg)",
+          color: "var(--reader-fg)",
+          borderColor: "var(--reader-border)",
         }}
       >
-        {isCardMode ? (
-          <p>
-            <BionicText
-              text={paragraphs[safeIndex] ?? ""}
-              enabled={settings.bionicEnabled}
-              intensity={settings.bionicIntensity}
-            />
-          </p>
+        {settings.readerMode === "stream" ? (
+          <StreamReader
+            text={text}
+            settings={settings}
+            onToggleFocusRuler={onToggleFocusRuler}
+          />
         ) : (
-          paragraphs.map((paragraph, index) => (
-            <p key={index}>
-              <BionicText
-                text={paragraph}
-                enabled={settings.bionicEnabled}
-                intensity={settings.bionicIntensity}
-              />
-            </p>
-          ))
+          <ChunkedCardsReader
+            key={resetToken}
+            text={text}
+            settings={settings}
+          />
         )}
-      </article>
-
-      {isCardMode && paragraphs.length > 1 && (
-        <div
-          className="flex items-center justify-between gap-3 pt-6 mt-6 border-t"
-          style={{ borderColor: "var(--reader-border)" }}
-        >
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={safeIndex === 0}
-            leadingIcon={<ChevronLeft className="h-4 w-4" />}
-            onClick={() => setCardIndex((prev) => Math.max(0, prev - 1))}
-            style={{
-              borderColor: "var(--reader-border)",
-              color: "var(--reader-fg)",
-              backgroundColor: "transparent",
-            }}
-            className="hover:opacity-80"
-          >
-            Назад
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={safeIndex >= paragraphs.length - 1}
-            trailingIcon={<ChevronRight className="h-4 w-4" />}
-            onClick={() =>
-              setCardIndex((prev) => Math.min(paragraphs.length - 1, prev + 1))
-            }
-            style={{
-              borderColor: "var(--reader-border)",
-              color: "var(--reader-fg)",
-              backgroundColor: "transparent",
-            }}
-            className="hover:opacity-80"
-          >
-            Далее
-          </Button>
-        </div>
-      )}
+      </section>
     </div>
   );
 }

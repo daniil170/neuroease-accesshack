@@ -1,43 +1,22 @@
 "use client";
 
 import { useMemo } from "react";
-import { tokenizeBionicText } from "@/lib/bionicParser";
+import { renderBionicText } from "@/lib/bionicParser";
+import type { BionicIntensity } from "@/lib/types";
 
 export interface BionicTextProps {
   text: string;
-  enabled: boolean;
-  intensity?: number;
+  intensity: BionicIntensity;
 }
 
 /**
- * Renders text with optional Bionic Reading fixation anchors on word prefixes.
+ * Memoized Bionic Reading component rendering word fixation anchors cleanly.
  */
-export function BionicText({
-  text,
-  enabled,
-  intensity = 0.45,
-}: BionicTextProps) {
-  const tokens = useMemo(
-    () => (enabled ? tokenizeBionicText(text, intensity) : null),
-    [enabled, intensity, text]
+export function BionicText({ text, intensity }: BionicTextProps) {
+  const rendered = useMemo(
+    () => renderBionicText(text, intensity),
+    [intensity, text]
   );
 
-  if (!enabled || !tokens) {
-    return <>{text}</>;
-  }
-
-  return (
-    <>
-      {tokens.map((token) =>
-        token.isWord ? (
-          <span key={token.id}>
-            <strong className="font-bold">{token.lead}</strong>
-            <span className="opacity-80">{token.tail}</span>
-          </span>
-        ) : (
-          <span key={token.id}>{token.lead}</span>
-        )
-      )}
-    </>
-  );
+  return <>{rendered}</>;
 }
