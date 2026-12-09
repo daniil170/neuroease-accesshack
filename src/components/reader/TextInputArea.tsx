@@ -37,24 +37,28 @@ export function TextInputArea({
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#171717] pb-3">
         <h2 className="text-base font-semibold tracking-[-0.015em] text-white">
-          Область ввода текста
+          Text Input Workspace
         </h2>
         <Button
           variant="ghost"
           size="sm"
           disabled={!value.trim()}
           onClick={() => onChange("")}
-          aria-label="Очистить поле ввода текста"
+          aria-label="Clear text input"
           leadingIcon={<Eraser className="h-3.5 w-3.5" />}
         >
-          Очистить
+          Clear
         </Button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Готовые демо-тексты">
+      <div
+        className="flex flex-wrap items-center gap-2"
+        role="group"
+        aria-label="Demo text presets"
+      >
         <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A3A3A3] mr-1">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          Демо-пресеты:
+          Demo presets:
         </span>
         {DEMO_TEXT_PRESETS.map((preset) => {
           const isActive = value.trim() === preset.text.trim();
@@ -90,7 +94,7 @@ export function TextInputArea({
           htmlFor={textareaId}
           className="text-xs font-medium text-[#A3A3A3]"
         >
-          Вставьте любой текст, статью, бриф или документацию для когнитивной адаптации
+          Paste any article, client brief, or technical documentation to adapt it
         </label>
         <textarea
           id={textareaId}
@@ -98,7 +102,7 @@ export function TextInputArea({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           aria-describedby={metricsId}
-          placeholder="Вставьте текст сюда или выберите один из пресетов выше…"
+          placeholder="Paste text here or load a demo preset above…"
           className="w-full resize-y rounded-xl border border-[#404040] bg-black px-4 py-3 text-sm leading-relaxed text-white placeholder:text-[#949494] transition-colors focus:border-white"
         />
       </div>
@@ -109,12 +113,12 @@ export function TextInputArea({
         className="flex flex-wrap items-center justify-between gap-3 border-t border-[#171717] pt-3 text-xs"
       >
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[#A3A3A3] tabular-nums">
-          <span>{metrics.wordCount} слов</span>
-          <span>{metrics.sentenceCount} предл.</span>
-          <span>Время чтения: {metrics.readingTimeLabel}</span>
+          <span>{metrics.wordCount} words</span>
+          <span>{metrics.sentenceCount} sentences</span>
+          <span>Reading time: {metrics.readingTimeLabel}</span>
           {metrics.wordCount > 0 && (
             <span className="hidden sm:inline text-[#949494]">
-              ~{metrics.avgWordsPerSentence} сл./предл. · {metrics.avgWordLength} симв./слово
+              ~{metrics.avgWordsPerSentence} words/sent · {metrics.avgWordLength} chars/word
             </span>
           )}
         </div>

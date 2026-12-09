@@ -7,6 +7,8 @@ interface RawGeminiStep {
   estimatedMinutes?: unknown;
 }
 
+const GEMINI_TIMEOUT_MS = 5500;
+
 function normalizeGeminiSteps(raw: unknown): TaskMicroStep[] | null {
   if (!Array.isArray(raw)) return null;
 
@@ -48,7 +50,7 @@ export async function POST(request: Request) {
       {
         steps: decomposeTextLocally(""),
         engine: "local-nlp",
-        note: "Некорректный JSON-запрос — использован локальный NLP-движок.",
+        note: "Invalid JSON payload — switched to local NLP engine.",
       },
       { status: 200 }
     );
@@ -59,7 +61,7 @@ export async function POST(request: Request) {
       {
         steps: decomposeTextLocally(""),
         engine: "local-nlp",
-        note: "Текст пуст — предложены стартовые шаги.",
+        note: "Text is empty — starter micro-steps provided.",
       },
       { status: 200 }
     );
@@ -71,7 +73,7 @@ export async function POST(request: Request) {
       {
         steps: decomposeTextLocally(text),
         engine: "local-nlp",
-        note: "GEMINI_API_KEY не задан — применён приватный локальный NLP-алгоритм.",
+        note: "GEMINI_API_KEY not configured — using private local NLP engine.",
       },
       { status: 200 }
     );
@@ -93,7 +95,7 @@ export async function POST(request: Request) {
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
@@ -108,7 +110,7 @@ export async function POST(request: Request) {
         {
           steps: decomposeTextLocally(text),
           engine: "local-nlp",
-          note: `Gemini API ответил со статусом ${response.status} — выполнен бесшовный переход на локальный NLP-движок.`,
+          note: `Gemini API returned status ${response.status} — seamlessly switched to local NLP engine.`,
         },
         { status: 200 }
       );
@@ -131,7 +133,7 @@ export async function POST(request: Request) {
         {
           steps: decomposeTextLocally(text),
           engine: "local-nlp",
-          note: "Ответ модели не прошёл валидацию — применён локальный NLP-движок.",
+          note: "Gemini response failed validation — switched to local NLP engine.",
         },
         { status: 200 }
       );
@@ -149,7 +151,7 @@ export async function POST(request: Request) {
       {
         steps: decomposeTextLocally(text),
         engine: "local-nlp",
-        note: "Таймаут или сбой сети при обращении к Gemini — применён локальный NLP-движок.",
+        note: "Gemini request timed out or failed — switched to local NLP engine.",
       },
       { status: 200 }
     );

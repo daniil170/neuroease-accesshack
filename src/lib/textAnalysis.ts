@@ -117,9 +117,9 @@ export function analyzeTextMetrics(text: string): TextMetrics {
       wordCount: 0,
       sentenceCount: 0,
       estimatedMinutes: 0,
-      readingTimeLabel: "0 мин",
+      readingTimeLabel: "0 min",
       cognitiveLoad: "low",
-      cognitiveLoadLabel: "Нет текста",
+      cognitiveLoadLabel: "No text",
       avgWordsPerSentence: 0,
       avgWordLength: 0,
     };
@@ -143,20 +143,20 @@ export function analyzeTextMetrics(text: string): TextMetrics {
   const rawMinutes = wordCount / 190;
   const estimatedMinutes = Math.max(1, Math.ceil(rawMinutes));
   const readingTimeLabel =
-    rawMinutes < 0.75 ? "< 1 мин" : `~${estimatedMinutes} мин`;
+    rawMinutes < 0.75 ? "< 1 min" : `~${estimatedMinutes} min`;
 
   const complexityScore =
     avgWordsPerSentence * 0.45 + avgWordLength * 2.1 + longWordsRatio * 20;
 
   let cognitiveLoad: CognitiveLoadLevel = "low";
-  let cognitiveLoadLabel = "Низкая нагрузка";
+  let cognitiveLoadLabel = "Low load";
 
   if (complexityScore >= 24 || avgWordsPerSentence >= 24) {
     cognitiveLoad = "high";
-    cognitiveLoadLabel = "Высокая нагрузка";
+    cognitiveLoadLabel = "High load";
   } else if (complexityScore >= 16 || avgWordsPerSentence >= 15) {
     cognitiveLoad = "moderate";
-    cognitiveLoadLabel = "Средняя нагрузка";
+    cognitiveLoadLabel = "Moderate load";
   }
 
   return {

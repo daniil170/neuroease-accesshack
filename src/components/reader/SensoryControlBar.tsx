@@ -20,9 +20,9 @@ export interface SensoryControlBarProps {
 }
 
 const BIONIC_OPTIONS: Array<{ value: BionicIntensity; label: string }> = [
-  { value: "off", label: "Выкл" },
-  { value: "light", label: "Лёгкий" },
-  { value: "strong", label: "Сильный" },
+  { value: "off", label: "Off" },
+  { value: "light", label: "Light" },
+  { value: "strong", label: "Strong" },
 ];
 
 const FONT_OPTIONS: Array<{ value: FontProfile; label: string; sub: string }> = [
@@ -42,6 +42,7 @@ export function SensoryControlBar({
   onUpdate,
 }: SensoryControlBarProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const isStreamMode = settings.readerMode === "stream";
 
   return (
     <div className="flex flex-col gap-5">
@@ -91,7 +92,7 @@ export function SensoryControlBar({
 
         <fieldset className="flex flex-col gap-2">
           <legend className="text-xs font-medium uppercase tracking-[0.12em] text-[#A3A3A3] mb-1">
-            Гарнитура текста
+            Typography
           </legend>
           <div className="grid grid-cols-3 gap-1.5">
             {FONT_OPTIONS.map((font) => {
@@ -127,7 +128,7 @@ export function SensoryControlBar({
 
       <fieldset className="flex flex-col gap-2">
         <legend className="text-xs font-medium uppercase tracking-[0.12em] text-[#A3A3A3] mb-1">
-          Цветовая схема области чтения
+          Reader Color Scheme
         </legend>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {THEME_KEYS.map((themeKey) => {
@@ -173,7 +174,7 @@ export function SensoryControlBar({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Slider
-          label="Размер шрифта"
+          label="Font Size"
           min={16}
           max={28}
           step={1}
@@ -182,7 +183,7 @@ export function SensoryControlBar({
           onValueChange={(value) => onUpdate("fontSizePx", value)}
         />
         <Slider
-          label="Межстрочный интервал"
+          label="Line Height"
           min={1.4}
           max={2.2}
           step={0.05}
@@ -191,7 +192,7 @@ export function SensoryControlBar({
           onValueChange={(value) => onUpdate("lineHeight", value)}
         />
         <Slider
-          label="Межбуквенный интервал"
+          label="Letter Spacing"
           min={0}
           max={0.12}
           step={0.01}
@@ -200,10 +201,12 @@ export function SensoryControlBar({
           onValueChange={(value) => onUpdate("letterSpacingEm", value)}
         />
         <Slider
-          label="Ширина колонки (Поток)"
+          label="Column Width"
           min={55}
           max={75}
           step={1}
+          disabled={!isStreamMode}
+          description={!isStreamMode ? "Available in Stream mode" : undefined}
           value={settings.columnWidthCh}
           displayValue={`${settings.columnWidthCh} ch`}
           onValueChange={(value) => onUpdate("columnWidthCh", value)}
@@ -211,8 +214,13 @@ export function SensoryControlBar({
       </div>
 
       <Switch
-        label="Линейка фокуса (Focus Ruler)"
-        description="Затемняет остальной экран и выделяет активную строку под курсором или стрелками ↑ / ↓"
+        label="Focus Ruler"
+        disabled={!isStreamMode}
+        description={
+          isStreamMode
+            ? "Dims the rest of the screen and highlights the active line under your cursor or ↑ / ↓ keys"
+            : "Available in Stream mode"
+        }
         checked={settings.focusRulerEnabled}
         onCheckedChange={(checked) => onUpdate("focusRulerEnabled", checked)}
       />

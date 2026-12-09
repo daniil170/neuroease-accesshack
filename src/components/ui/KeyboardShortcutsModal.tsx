@@ -12,27 +12,27 @@ export interface KeyboardShortcutsModalProps {
 const SHORTCUTS: Array<{ keys: string[]; action: string }> = [
   {
     keys: ["?"],
-    action: "Открыть или закрыть окно горячих клавиш",
+    action: "Open or close this keyboard shortcuts reference",
   },
   {
     keys: ["Tab", "Shift + Tab"],
-    action: "Последовательная навигация по всем элементам интерфейса",
+    action: "Navigate sequentially across all interactive controls",
   },
   {
     keys: ["←", "→"],
-    action: "Предыдущая / следующая карточка в режиме Chunked Cards",
+    action: "Move to the previous or next card in Chunked Cards mode",
   },
   {
     keys: ["↑", "↓"],
-    action: "Переместить линейку фокуса (Focus Ruler) в Stream Mode",
+    action: "Move the Focus Ruler up or down in Stream Mode",
   },
   {
     keys: ["Esc"],
-    action: "Пропустить заставку, отключить линейку фокуса или закрыть окно",
+    action: "Skip intro, exit Focus Ruler, or close open modal",
   },
   {
     keys: ["Space", "Enter"],
-    action: "Активация кнопок, переключателей, вкладок и чекбоксов",
+    action: "Activate buttons, switches, tabs, and step checkboxes",
   },
 ];
 
@@ -86,10 +86,10 @@ export function KeyboardShortcutsModal({
               id={titleId}
               className="text-base font-semibold tracking-[-0.015em] text-white"
             >
-              Клавиатурная навигация
+              Keyboard Shortcuts
             </h2>
             <p className="text-xs text-[#A3A3A3]">
-              Полное управление NeuroEase без использования мыши
+              Full mouse-free control across NeuroEase
             </p>
           </div>
         </div>
@@ -98,7 +98,7 @@ export function KeyboardShortcutsModal({
           variant="ghost"
           size="sm"
           onClick={onClose}
-          aria-label="Закрыть окно горячих клавиш"
+          aria-label="Close keyboard shortcuts modal"
           className="min-w-10 px-2"
         >
           <X className="h-4 w-4" aria-hidden="true" />
@@ -107,15 +107,15 @@ export function KeyboardShortcutsModal({
 
       <table className="w-full border-collapse text-left">
         <caption className="visually-hidden">
-          Список горячих клавиш для управления NeuroEase
+          Keyboard shortcuts available in NeuroEase
         </caption>
         <thead>
           <tr className="border-b border-[#262626] text-[11px] font-mono uppercase tracking-[0.12em] text-[#A3A3A3]">
             <th scope="col" className="pb-2.5 pr-4 font-medium">
-              Клавиша
+              Shortcut
             </th>
             <th scope="col" className="pb-2.5 font-medium">
-              Действие
+              Action
             </th>
           </tr>
         </thead>
@@ -144,7 +144,7 @@ export function KeyboardShortcutsModal({
 
       <div className="mt-6 flex justify-end border-t border-[#262626] pt-4">
         <Button variant="primary" size="sm" onClick={onClose}>
-          Закрыть
+          Close
         </Button>
       </div>
     </dialog>

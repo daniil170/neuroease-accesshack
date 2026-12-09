@@ -86,7 +86,7 @@ export function SplashIntro({ isVisible, onComplete }: SplashIntroProps) {
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Вступительная заставка NeuroEase"
+          aria-label="NeuroEase intro sequence"
           initial={{ opacity: 1 }}
           exit={{
             opacity: 0,
@@ -138,7 +138,7 @@ export function SplashIntro({ isVisible, onComplete }: SplashIntroProps) {
                 NeuroEase
               </span>
               <span className="text-xs tracking-[0.06em] text-[#A3A3A3]">
-                Когнитивное пространство без визуального шума
+                Cognitive workspace without visual noise
               </span>
             </motion.div>
           </motion.div>
@@ -149,10 +149,10 @@ export function SplashIntro({ isVisible, onComplete }: SplashIntroProps) {
               variant="outline"
               size="md"
               onClick={finishIntro}
-              aria-label="Пропустить вступительную анимацию"
+              aria-label="Skip intro animation"
               className="border-[#262626] bg-[#0A0A0A] text-white hover:border-[#404040]"
             >
-              <span>Пропустить</span>
+              <span>Skip</span>
               <kbd className="ml-2 rounded border border-[#262626] bg-black px-1.5 py-0.5 font-mono text-[11px] text-[#A3A3A3]">
                 Esc
               </kbd>

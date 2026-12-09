@@ -33,7 +33,7 @@ export function Switch({
     <div
       className={cn(
         "flex items-center justify-between gap-4 rounded-xl border border-[#262626] bg-[#0A0A0A] px-4 py-3 min-h-14",
-        disabled && "opacity-50",
+        disabled && "opacity-45",
         className
       )}
     >

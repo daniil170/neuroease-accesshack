@@ -16,6 +16,7 @@ export interface ReaderViewportProps {
   onModeChange: (mode: ReaderMode) => void;
   onToggleFocusRuler: () => void;
   onActiveCardChange?: (cardText: string | null) => void;
+  onCardTurn?: () => void;
 }
 
 /**
@@ -30,6 +31,7 @@ export function ReaderViewport({
   onModeChange,
   onToggleFocusRuler,
   onActiveCardChange,
+  onCardTurn,
 }: ReaderViewportProps) {
   const streamTabId = useId();
   const cardsTabId = useId();
@@ -45,10 +47,10 @@ export function ReaderViewport({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="visually-hidden">Область адаптивного чтения и декомпозиции</h2>
+        <h2 className="visually-hidden">Adaptive Reader &amp; Task Breakdown</h2>
         <div
           role="tablist"
-          aria-label="Режим когнитивной работы с текстом"
+          aria-label="Cognitive reading mode"
           className="inline-flex w-full sm:w-auto flex-wrap rounded-xl border border-[#262626] bg-[#0A0A0A] p-1 gap-1"
         >
           <button
@@ -65,7 +67,7 @@ export function ReaderViewport({
             )}
           >
             <AlignLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Stream Mode (Поток)</span>
+            <span>Stream Mode</span>
           </button>
 
           <button
@@ -82,7 +84,7 @@ export function ReaderViewport({
             )}
           >
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Chunked Cards (Карточки)</span>
+            <span>Chunked Cards</span>
           </button>
 
           <button
@@ -99,7 +101,7 @@ export function ReaderViewport({
             )}
           >
             <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Micro-Steps (Декомпозиция)</span>
+            <span>Micro-Steps</span>
           </button>
         </div>
       </div>
@@ -129,6 +131,7 @@ export function ReaderViewport({
             settings={settings}
             activeSpokenSentence={activeSpokenSentence}
             onActiveCardChange={onActiveCardChange}
+            onCardTurn={onCardTurn}
           />
         ) : (
           <TaskBreakdownMode text={text} settings={settings} />

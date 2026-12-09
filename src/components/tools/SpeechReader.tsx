@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Pause, Play, Square, Volume2 } from "lucide-react";
-import { useSpeech } from "@/hooks";
 import { DEMO_TEXT_PRESETS } from "@/lib/presets";
 import type { SpeechScope, SpeechSpeed } from "@/lib/types";
 import { cn } from "@/lib/cn";
@@ -14,10 +13,24 @@ import {
   CardTitle,
 } from "@/components/ui";
 
+export interface SpeechController {
+  supported: boolean;
+  speaking: boolean;
+  paused: boolean;
+  rate: SpeechSpeed;
+  activeSentenceIndex: number | null;
+  activeSentenceText: string | null;
+  totalSentences: number;
+  setRate: (rate: SpeechSpeed) => void;
+  speak: (text: string, lang?: string) => void;
+  togglePause: () => void;
+  stop: () => void;
+}
+
 export interface SpeechReaderProps {
   text?: string;
   activeCardText?: string | null;
-  onActiveSentenceChange?: (sentence: string | null) => void;
+  speech: SpeechController;
 }
 
 const SPEED_OPTIONS: SpeechSpeed[] = [0.8, 1.0, 1.25];
@@ -29,7 +42,7 @@ const SPEED_OPTIONS: SpeechSpeed[] = [0.8, 1.0, 1.25];
 export function SpeechReader({
   text = DEMO_TEXT_PRESETS[0].text,
   activeCardText = null,
-  onActiveSentenceChange,
+  speech,
 }: SpeechReaderProps) {
   const {
     supported,
@@ -43,13 +56,9 @@ export function SpeechReader({
     speak,
     togglePause,
     stop,
-  } = useSpeech();
+  } = speech;
 
   const [scope, setScope] = useState<SpeechScope>("all");
-
-  useEffect(() => {
-    onActiveSentenceChange?.(activeSentenceText);
-  }, [activeSentenceText, onActiveSentenceChange]);
 
   const effectiveScope: SpeechScope = activeCardText ? scope : "all";
   const targetText =
@@ -68,9 +77,9 @@ export function SpeechReader({
       <CardHeader>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <CardTitle>Озвучка текста (Web Speech)</CardTitle>
+            <CardTitle>Text-to-Speech (Web Speech)</CardTitle>
             <CardDescription>
-              Синтез речи по предложениям с подсветкой активной фразы
+              Sentence-by-sentence narration with live phrase highlighting
             </CardDescription>
           </div>
           {speaking && totalSentences > 0 && activeSentenceIndex !== null && (
@@ -85,7 +94,7 @@ export function SpeechReader({
         {activeCardText && (
           <div
             role="group"
-            aria-label="Область озвучивания"
+            aria-label="Speech narration scope"
             className="grid grid-cols-2 gap-1 rounded-xl border border-[#262626] bg-black p-1"
           >
             <button
@@ -99,7 +108,7 @@ export function SpeechReader({
                   : "text-[#A3A3A3] hover:text-white"
               )}
             >
-              Активная карточка
+              Active Card
             </button>
             <button
               type="button"
@@ -112,18 +121,18 @@ export function SpeechReader({
                   : "text-[#A3A3A3] hover:text-white"
               )}
             >
-              Весь текст
+              Full Text
             </button>
           </div>
         )}
 
         <div className="flex flex-col gap-2">
           <span className="text-xs font-medium text-[#A3A3A3]">
-            Скорость чтения
+            Playback Speed
           </span>
           <div
             role="group"
-            aria-label="Скорость озвучки"
+            aria-label="Speech playback speed"
             className="grid grid-cols-3 gap-1.5"
           >
             {SPEED_OPTIONS.map((speed) => {
@@ -158,7 +167,7 @@ export function SpeechReader({
             leadingIcon={<Play className="h-3.5 w-3.5" />}
             onClick={handlePlay}
           >
-            {speaking && paused ? "Продолжить" : speaking ? "Заново" : "Play"}
+            {speaking && paused ? "Resume" : speaking ? "Restart" : "Play"}
           </Button>
 
           <Button
@@ -168,7 +177,7 @@ export function SpeechReader({
             leadingIcon={<Pause className="h-3.5 w-3.5" />}
             onClick={togglePause}
           >
-            {paused ? "Пауза (акт.)" : "Pause"}
+            {paused ? "Paused" : "Pause"}
           </Button>
 
           <Button
@@ -191,20 +200,20 @@ export function SpeechReader({
             <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A3A3A3]">
               {speaking
                 ? paused
-                  ? "На паузе"
-                  : "Сейчас озвучивается"
-                : "Готово к озвучиванию"}
+                  ? "Paused"
+                  : "Speaking"
+                : "Ready to narrate"}
             </span>
           </div>
           <p className="text-xs leading-relaxed text-white">
             {activeSentenceText ??
-              "Нажмите Play, чтобы услышать текст и увидеть подсветку текущей фразы в ридере."}
+              "Press Play to hear the text read aloud with live sentence highlighting in the reader."}
           </p>
         </div>
 
         {!supported && (
           <p className="text-xs text-[#A3A3A3]">
-            Web Speech API не поддерживается в текущем браузере.
+            Web Speech API is not supported in this browser.
           </p>
         )}
       </div>

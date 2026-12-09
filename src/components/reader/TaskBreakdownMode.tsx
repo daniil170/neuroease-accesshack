@@ -45,7 +45,7 @@ async function requestDecompose(
     return {
       steps: decomposeTextLocally(sourceText),
       engine: "local-nlp",
-      note: "Использован локальный клиентский NLP-алгоритм без отправки данных.",
+      note: "Using private client-side NLP decomposer with zero external data transfer.",
     };
   }
 }
@@ -184,7 +184,7 @@ export function TaskBreakdownMode({
             className="font-mono text-xs tabular-nums"
             style={{ color: "var(--reader-muted)" }}
           >
-            Выполнено: {completedCount}/{steps.length}
+            Completed: {completedCount}/{steps.length}
           </span>
         </div>
 
@@ -199,7 +199,7 @@ export function TaskBreakdownMode({
           }}
         >
           <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{loading ? "Анализ…" : "Переразбить шаги"}</span>
+          <span>{loading ? "Analyzing…" : "Regenerate Steps"}</span>
         </button>
       </div>
 
@@ -213,7 +213,7 @@ export function TaskBreakdownMode({
       )}
 
       <ol
-        aria-label="Чек-лист микро-шагов"
+        aria-label="Micro-step checklist"
         className={cn("space-y-3", fontClass)}
       >
         {steps.map((step, index) => {
@@ -278,7 +278,7 @@ export function TaskBreakdownMode({
                     className="font-mono text-xs tabular-nums"
                     style={{ color: "var(--reader-muted)" }}
                   >
-                    ~{step.estimatedMinutes} мин
+                    ~{step.estimatedMinutes} min
                   </span>
 
                   {!step.completed && (
@@ -302,12 +302,12 @@ export function TaskBreakdownMode({
                       {isFocused ? (
                         <>
                           <Pause className="h-3 w-3" aria-hidden="true" />
-                          <span>В фокусе</span>
+                          <span>Focusing</span>
                         </>
                       ) : (
                         <>
                           <Play className="h-3 w-3" aria-hidden="true" />
-                          <span>Фокус</span>
+                          <span>Focus</span>
                         </>
                       )}
                     </button>
@@ -323,13 +323,13 @@ export function TaskBreakdownMode({
                       style={{ color: "var(--reader-muted)" }}
                     >
                       {focusProgress >= 1
-                        ? "Мягкий интервал завершён — можно отметить шаг"
-                        : "Спокойный фокус на одном шаге"}
+                        ? "Gentle interval complete — feel free to check off this step"
+                        : "Calm single-step focus"}
                     </span>
                   </div>
                   <div
                     role="progressbar"
-                    aria-label={`Прогресс фокуса для шага ${index + 1}`}
+                    aria-label={`Focus progress for step ${index + 1}`}
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={Math.round(focusProgress * 100)}

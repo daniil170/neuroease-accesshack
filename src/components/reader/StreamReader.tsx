@@ -192,7 +192,7 @@ export function StreamReader({
           className="font-mono text-xs uppercase tracking-[0.12em]"
           style={{ color: "var(--reader-muted)" }}
         >
-          Stream Mode · {settings.columnWidthCh}ch · {paragraphs.length || 0} абз.
+          Stream Mode · {settings.columnWidthCh}ch · {paragraphs.length || 0} para
         </span>
 
         <div className="relative z-50 flex flex-wrap items-center gap-2">
@@ -201,7 +201,7 @@ export function StreamReader({
               <button
                 type="button"
                 onClick={() => stepRuler(-1)}
-                aria-label="Линейка фокуса вверх"
+                aria-label="Move focus ruler up"
                 className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 min-h-9 text-xs font-medium cursor-pointer transition-opacity hover:opacity-80"
                 style={{
                   borderColor: "var(--reader-border)",
@@ -214,7 +214,7 @@ export function StreamReader({
               <button
                 type="button"
                 onClick={() => stepRuler(1)}
-                aria-label="Линейка фокуса вниз"
+                aria-label="Move focus ruler down"
                 className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 min-h-9 text-xs font-medium cursor-pointer transition-opacity hover:opacity-80"
                 style={{
                   borderColor: "var(--reader-border)",
@@ -250,7 +250,7 @@ export function StreamReader({
               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
             )}
             <span>
-              {settings.focusRulerEnabled ? "Выкл. линейку (Esc)" : "Линейка фокуса"}
+              {settings.focusRulerEnabled ? "Exit Ruler (Esc)" : "Focus Ruler"}
             </span>
           </button>
         </div>
@@ -262,7 +262,7 @@ export function StreamReader({
         role={settings.focusRulerEnabled ? "region" : undefined}
         aria-label={
           settings.focusRulerEnabled
-            ? "Область чтения с линейкой фокуса. Используйте стрелки вверх и вниз для перемещения строки."
+            ? "Reading stream with Focus Ruler active. Use Up and Down arrow keys to move the highlighted line."
             : undefined
         }
         onPointerMove={handleArticlePointerMove}
@@ -281,8 +281,7 @@ export function StreamReader({
       >
         {paragraphs.length === 0 ? (
           <p className="text-sm" style={{ color: "var(--reader-muted)" }}>
-            Введите текст или выберите демо-пресет выше, чтобы начать чтение в
-            адаптивном режиме.
+            Enter text or select a demo preset above to begin adaptive reading.
           </p>
         ) : (
           paragraphs.map((paragraph, index) => (

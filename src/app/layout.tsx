@@ -15,9 +15,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NeuroEase — Когнитивная доступность и спокойный фокус",
+  title: "NeuroEase — Cognitive Accessibility & Calm Focus",
   description:
-    "Индустриальное рабочее пространство когнитивной доступности для людей с СДВГ, РАС, дислексией и сенсорной чувствительностью. Hack4Service: AccessHack.",
+    "Industrial monochrome cognitive accessibility workspace for ADHD, Autism, Dyslexia, and sensory sensitivities. Hack4Service: AccessHack.",
 };
 
 export const viewport: Viewport = {
@@ -28,7 +28,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="ru"
+      lang="en"
       className={`${inter.variable} ${jetbrainsMono.variable} h-full`}
     >
       <body className="min-h-full flex flex-col bg-black text-white selection:bg-white selection:text-black">
@@ -36,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           href="#main-content"
           className="visually-hidden fixed left-4 top-4 z-[100] rounded-lg border border-[#262626] bg-[#0A0A0A] px-4 py-2.5 text-sm font-medium text-white"
         >
-          Перейти к основному содержимому
+          Skip to main content
         </a>
         {children}
       </body>
