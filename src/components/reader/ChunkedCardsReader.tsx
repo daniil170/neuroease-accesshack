@@ -6,11 +6,13 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { splitIntoSemanticChunks } from "@/lib/textAnalysis";
 import type { SensorySettings } from "@/lib/types";
 import { cn } from "@/lib/cn";
-import { BionicText } from "./BionicText";
+import { SpokenHighlightText } from "./SpokenHighlightText";
 
 export interface ChunkedCardsReaderProps {
   text: string;
   settings: SensorySettings;
+  activeSpokenSentence?: string | null;
+  onActiveCardChange?: (cardText: string | null) => void;
 }
 
 const CARD_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -22,6 +24,8 @@ const CARD_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export function ChunkedCardsReader({
   text,
   settings,
+  activeSpokenSentence = null,
+  onActiveCardChange,
 }: ChunkedCardsReaderProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const chunks = useMemo(() => splitIntoSemanticChunks(text), [text]);
@@ -30,7 +34,12 @@ export function ChunkedCardsReader({
 
   const total = chunks.length;
   const safeIndex = total === 0 ? 0 : Math.min(indexState, total - 1);
+  const activeChunk = chunks[safeIndex] ?? null;
   const progressPercent = total === 0 ? 0 : ((safeIndex + 1) / total) * 100;
+
+  useEffect(() => {
+    onActiveCardChange?.(activeChunk);
+  }, [activeChunk, onActiveCardChange]);
 
   const goPrev = useCallback(() => {
     if (safeIndex <= 0) return;
@@ -153,9 +162,11 @@ export function ChunkedCardsReader({
                 letterSpacing: `${settings.letterSpacingEm}em`,
               }}
             >
-              <BionicText
+              <SpokenHighlightText
                 text={chunks[safeIndex] ?? ""}
                 intensity={settings.bionicIntensity}
+                activeSentence={activeSpokenSentence}
+                theme={settings.theme}
               />
             </motion.article>
           </AnimatePresence>

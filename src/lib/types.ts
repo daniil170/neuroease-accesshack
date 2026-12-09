@@ -2,13 +2,21 @@ export type ReaderSensoryTheme = "void" | "charcoal" | "paper";
 
 export type FontProfile = "sans" | "mono" | "dyslexic";
 
-export type ReaderMode = "stream" | "cards";
+export type ReaderMode = "stream" | "cards" | "breakdown";
 
 export type BionicIntensity = "off" | "light" | "strong";
 
 export type CognitiveLoadLevel = "low" | "moderate" | "high";
 
 export type NoiseColor = "brown" | "pink";
+
+export type NoiseMode = "off" | NoiseColor;
+
+export type SpeechSpeed = 0.8 | 1.0 | 1.25;
+
+export type SpeechScope = "card" | "all";
+
+export type DecompositionEngine = "gemini" | "local-nlp";
 
 export interface SensorySettings {
   theme: ReaderSensoryTheme;
@@ -59,13 +67,21 @@ export interface SpeechState {
   supported: boolean;
   speaking: boolean;
   paused: boolean;
-  rate: number;
-  pitch: number;
+  rate: SpeechSpeed;
+  activeSentenceIndex: number | null;
+  activeSentenceText: string | null;
+  totalSentences: number;
 }
 
 export interface TaskMicroStep {
   id: string;
   title: string;
-  estimatedMinutes: number;
+  estimatedMinutes: number; // 2 to 5 minutes
   completed: boolean;
+}
+
+export interface DecomposeResponse {
+  steps: TaskMicroStep[];
+  engine: DecompositionEngine;
+  note?: string;
 }

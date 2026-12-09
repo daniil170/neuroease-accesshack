@@ -8,20 +8,31 @@ import {
   SensoryControlBar,
   TextInputArea,
 } from "@/components/reader";
-import { NoiseGenerator, SpeechReader, TaskDecomposer } from "@/components/tools";
-import { Button, Card, CardDescription, CardHeader, CardTitle } from "@/components/ui";
+import { NoiseGenerator, SpeechReader } from "@/components/tools";
+import {
+  Button,
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui";
 import { useSensorySettings } from "@/hooks";
 import { cn } from "@/lib/cn";
 import { DEMO_TEXT_PRESETS, SENSORY_PRESETS } from "@/lib/presets";
 
 /**
  * Primary NeuroEase monochrome workspace shell housing the splash intro,
- * cognitive text input, sensory adaptation panel, reader modes, and focus tools.
+ * cognitive text input, sensory adaptation panel, reader/breakdown modes,
+ * Web Audio noise generator, and Web Speech synthesis.
  */
 export function NeuroEaseWorkspace() {
   const [showSplash, setShowSplash] = useState(true);
   const [sourceText, setSourceText] = useState<string>(DEMO_TEXT_PRESETS[0].text);
   const [resetToken, setResetToken] = useState(0);
+  const [activeCardText, setActiveCardText] = useState<string | null>(null);
+  const [activeSpokenSentence, setActiveSpokenSentence] = useState<
+    string | null
+  >(null);
 
   const { settings, updateSetting, applyPreset, resetSettings } =
     useSensorySettings();
@@ -44,6 +55,9 @@ export function NeuroEaseWorkspace() {
     }
     wasSplashVisibleRef.current = showSplash;
   }, [showSplash]);
+
+  const cardTextForSpeech =
+    settings.readerMode === "cards" ? activeCardText : null;
 
   return (
     <>
@@ -101,7 +115,7 @@ export function NeuroEaseWorkspace() {
           >
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full border border-[#262626] bg-[#0A0A0A] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A3A3A3]">
-                Cognitive Reader Engine
+                Multisensory Cognitive Workspace
               </span>
             </div>
 
@@ -111,13 +125,13 @@ export function NeuroEaseWorkspace() {
               tabIndex={-1}
               className="max-w-3xl text-2xl font-semibold tracking-[-0.025em] text-white text-balance sm:text-4xl focus:outline-none"
             >
-              Когнитивная адаптация любого текста без визуального шума
+              Когнитивная адаптация, аудиомаскинг и декомпозиция без перегруза
             </h1>
 
             <p className="max-w-[65ch] text-sm leading-relaxed text-[#A3A3A3] text-pretty sm:text-base">
-              Вставьте сложный документ или выберите готовый английский пример.
-              Настройте Bionic Reading, ширину колонки, линейку фокуса или
-              перейдите в карточный режим по 1–2 предложения.
+              Настройте чтение под свой сенсорный профиль, включите синтез
+              коричневого или розового шума, прослушайте текст с подсветкой фраз
+              или разбейте сложное ТЗ на спокойные микро-шаги.
             </p>
 
             <div
@@ -131,7 +145,8 @@ export function NeuroEaseWorkspace() {
                   settings.fontProfile ===
                     (preset.settings.fontProfile ?? settings.fontProfile) &&
                   settings.bionicIntensity ===
-                    (preset.settings.bionicIntensity ?? settings.bionicIntensity) &&
+                    (preset.settings.bionicIntensity ??
+                      settings.bionicIntensity) &&
                   settings.readerMode ===
                     (preset.settings.readerMode ?? settings.readerMode);
 
@@ -177,10 +192,12 @@ export function NeuroEaseWorkspace() {
                 text={sourceText}
                 resetToken={resetToken}
                 settings={settings}
+                activeSpokenSentence={activeSpokenSentence}
                 onModeChange={(mode) => updateSetting("readerMode", mode)}
                 onToggleFocusRuler={() =>
                   updateSetting("focusRulerEnabled", !settings.focusRulerEnabled)
                 }
+                onActiveCardChange={setActiveCardText}
               />
 
               <Card>
@@ -198,12 +215,15 @@ export function NeuroEaseWorkspace() {
             </div>
 
             <aside
-              aria-label="Инструменты концентрации"
+              aria-label="Мультисенсорные инструменты"
               className="flex flex-col gap-6"
             >
-              <SpeechReader text={sourceText} />
               <NoiseGenerator />
-              <TaskDecomposer />
+              <SpeechReader
+                text={sourceText}
+                activeCardText={cardTextForSpeech}
+                onActiveSentenceChange={setActiveSpokenSentence}
+              />
             </aside>
           </div>
         </main>
@@ -212,7 +232,7 @@ export function NeuroEaseWorkspace() {
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-[#A3A3A3] sm:px-6">
             <span>NeuroEase (LumenFlow) · Hack4Service: AccessHack</span>
             <span className="font-mono">
-              Bionic Engine · Stream &amp; Chunked Modes · OpenDyslexic
+              AudioWorklet Noise · Web Speech · Gemini + Local NLP
             </span>
           </div>
         </footer>
