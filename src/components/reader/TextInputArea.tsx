@@ -35,50 +35,54 @@ export function TextInputArea({
 
   return (
     <Card className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Готовые демо-тексты">
-          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A3A3A3] mr-1">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Демо-пресеты:
-          </span>
-          {DEMO_TEXT_PRESETS.map((preset) => {
-            const isActive = value.trim() === preset.text.trim();
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => onLoadPreset(preset.text)}
-                className={cn(
-                  "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 min-h-9 text-xs font-medium transition-colors duration-150 cursor-pointer",
-                  isActive
-                    ? "border-white bg-white text-black"
-                    : "border-[#262626] bg-black text-[#D4D4D4] hover:border-[#525252] hover:text-white"
-                )}
-              >
-                <span>{preset.label}</span>
-                <span
-                  className={cn(
-                    "font-mono text-[10px] uppercase tracking-[0.08em]",
-                    isActive ? "text-black/70" : "text-[#737373]"
-                  )}
-                >
-                  {preset.tag}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#171717] pb-3">
+        <h2 className="text-base font-semibold tracking-[-0.015em] text-white">
+          Область ввода текста
+        </h2>
         <Button
           variant="ghost"
           size="sm"
           disabled={!value.trim()}
           onClick={() => onChange("")}
+          aria-label="Очистить поле ввода текста"
           leadingIcon={<Eraser className="h-3.5 w-3.5" />}
         >
           Очистить
         </Button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Готовые демо-тексты">
+        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A3A3A3] mr-1">
+          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+          Демо-пресеты:
+        </span>
+        {DEMO_TEXT_PRESETS.map((preset) => {
+          const isActive = value.trim() === preset.text.trim();
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => onLoadPreset(preset.text)}
+              className={cn(
+                "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 min-h-9 text-xs font-medium transition-colors duration-150 cursor-pointer",
+                isActive
+                  ? "border-white bg-white text-black"
+                  : "border-[#404040] bg-black text-[#E5E5E5] hover:border-[#737373] hover:text-white"
+              )}
+            >
+              <span>{preset.label}</span>
+              <span
+                className={cn(
+                  "font-mono text-[10px] uppercase tracking-[0.08em]",
+                  isActive ? "text-[#262626]" : "text-[#949494]"
+                )}
+              >
+                {preset.tag}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <div className="flex flex-col gap-2">
@@ -95,7 +99,7 @@ export function TextInputArea({
           onChange={(event) => onChange(event.target.value)}
           aria-describedby={metricsId}
           placeholder="Вставьте текст сюда или выберите один из пресетов выше…"
-          className="w-full resize-y rounded-xl border border-[#262626] bg-black px-4 py-3 text-sm leading-relaxed text-white placeholder:text-[#737373] transition-colors focus:border-[#525252]"
+          className="w-full resize-y rounded-xl border border-[#404040] bg-black px-4 py-3 text-sm leading-relaxed text-white placeholder:text-[#949494] transition-colors focus:border-white"
         />
       </div>
 
@@ -109,7 +113,7 @@ export function TextInputArea({
           <span>{metrics.sentenceCount} предл.</span>
           <span>Время чтения: {metrics.readingTimeLabel}</span>
           {metrics.wordCount > 0 && (
-            <span className="hidden sm:inline text-[#737373]">
+            <span className="hidden sm:inline text-[#949494]">
               ~{metrics.avgWordsPerSentence} сл./предл. · {metrics.avgWordLength} симв./слово
             </span>
           )}

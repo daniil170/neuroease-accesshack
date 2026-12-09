@@ -24,10 +24,13 @@ export function NoiseGenerator() {
 
   return (
     <section
-      aria-label="Генератор фонового шума"
+      aria-labelledby="noise-generator-heading"
       className="rounded-3xl border border-[#262626] bg-[#0A0A0A] p-4 sm:p-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#1F1F1F] bg-black px-3.5 py-2.5">
+      <h2 id="noise-generator-heading" className="visually-hidden">
+        Генератор фонового шума
+      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#262626] bg-black px-3.5 py-2.5">
         <div className="flex items-center gap-2.5">
           <span
             aria-hidden="true"

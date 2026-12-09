@@ -110,7 +110,12 @@ export function SensoryControlBar({
                   )}
                 >
                   <span className="text-xs font-medium">{font.label}</span>
-                  <span className="font-mono text-[10px] opacity-75">
+                  <span
+                    className={cn(
+                      "font-mono text-[10px]",
+                      active ? "text-[#D4D4D4]" : "text-[#949494]"
+                    )}
+                  >
                     {font.sub}
                   </span>
                 </button>
@@ -152,7 +157,12 @@ export function SensoryControlBar({
                   />
                   <span className="text-xs font-medium">{meta.label}</span>
                 </span>
-                <span className="font-mono text-[10px] opacity-70">
+                <span
+                  className={cn(
+                    "font-mono text-[10px]",
+                    active ? "text-[#D4D4D4]" : "text-[#949494]"
+                  )}
+                >
                   {meta.hex}
                 </span>
               </button>

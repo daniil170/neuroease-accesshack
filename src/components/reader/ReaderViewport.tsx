@@ -45,10 +45,11 @@ export function ReaderViewport({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="visually-hidden">Область адаптивного чтения и декомпозиции</h2>
         <div
           role="tablist"
           aria-label="Режим когнитивной работы с текстом"
-          className="inline-flex flex-wrap rounded-xl border border-[#262626] bg-[#0A0A0A] p-1 gap-1"
+          className="inline-flex w-full sm:w-auto flex-wrap rounded-xl border border-[#262626] bg-[#0A0A0A] p-1 gap-1"
         >
           <button
             id={streamTabId}

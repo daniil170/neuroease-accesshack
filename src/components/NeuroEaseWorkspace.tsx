@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { RotateCcw, SlidersHorizontal } from "lucide-react";
+import { Keyboard, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { NeuroEaseLogo, SplashIntro } from "@/components/brand";
 import {
   ReaderViewport,
@@ -15,6 +15,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  KeyboardShortcutsModal,
 } from "@/components/ui";
 import { useSensorySettings } from "@/hooks";
 import { cn } from "@/lib/cn";
@@ -27,6 +28,7 @@ import { DEMO_TEXT_PRESETS, SENSORY_PRESETS } from "@/lib/presets";
  */
 export function NeuroEaseWorkspace() {
   const [showSplash, setShowSplash] = useState(true);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [sourceText, setSourceText] = useState<string>(DEMO_TEXT_PRESETS[0].text);
   const [resetToken, setResetToken] = useState(0);
   const [activeCardText, setActiveCardText] = useState<string | null>(null);
@@ -56,6 +58,30 @@ export function NeuroEaseWorkspace() {
     wasSplashVisibleRef.current = showSplash;
   }, [showSplash]);
 
+  useEffect(() => {
+    const handleGlobalShortcuts = (event: KeyboardEvent) => {
+      if (showSplash) return;
+      const target = event.target as HTMLElement | null;
+      const tagName = target?.tagName ?? "";
+      if (
+        tagName === "TEXTAREA" ||
+        tagName === "INPUT" ||
+        tagName === "SELECT" ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+
+      if (event.key === "?") {
+        event.preventDefault();
+        setShortcutsOpen((prev) => !prev);
+      }
+    };
+
+    window.addEventListener("keydown", handleGlobalShortcuts);
+    return () => window.removeEventListener("keydown", handleGlobalShortcuts);
+  }, [showSplash]);
+
   const cardTextForSpeech =
     settings.readerMode === "cards" ? activeCardText : null;
 
@@ -68,7 +94,7 @@ export function NeuroEaseWorkspace() {
         className="flex min-h-screen flex-col bg-black text-white"
       >
         <header className="sticky top-0 z-30 border-b border-[#171717] bg-black/95 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
             <div className="flex items-center gap-3">
               <NeuroEaseLogo size={32} strokeWidth={5.5} showFrame />
               <div className="flex flex-col">
@@ -231,12 +257,32 @@ export function NeuroEaseWorkspace() {
         <footer className="border-t border-[#171717] bg-black">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-[#A3A3A3] sm:px-6">
             <span>NeuroEase (LumenFlow) · Hack4Service: AccessHack</span>
-            <span className="font-mono">
-              AudioWorklet Noise · Web Speech · Gemini + Local NLP
-            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-mono">
+                AudioWorklet · Web Speech · Gemini + Local NLP
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                aria-haspopup="dialog"
+                aria-expanded={shortcutsOpen}
+                onClick={() => setShortcutsOpen(true)}
+                leadingIcon={<Keyboard className="h-3.5 w-3.5" />}
+              >
+                <span>Горячие клавиши</span>
+                <kbd className="ml-1.5 rounded border border-[#404040] bg-black px-1.5 py-0.5 font-mono text-[10px] text-white">
+                  ?
+                </kbd>
+              </Button>
+            </div>
           </div>
         </footer>
       </div>
+
+      <KeyboardShortcutsModal
+        isOpen={shortcutsOpen}
+        onClose={() => setShortcutsOpen(false)}
+      />
     </>
   );
 }
