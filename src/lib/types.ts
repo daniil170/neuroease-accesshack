@@ -16,6 +16,8 @@ export type SpeechSpeed = 0.8 | 1.0 | 1.25;
 
 export type SpeechScope = "card" | "all";
 
+export type SpeechEngine = "elevenlabs" | "system" | null;
+
 export type DecompositionEngine = "gemini" | "local-nlp";
 
 export interface SensorySettings {
@@ -65,9 +67,11 @@ export interface TextMetrics {
 
 export interface SpeechState {
   supported: boolean;
+  loading: boolean;
   speaking: boolean;
   paused: boolean;
   rate: SpeechSpeed;
+  engine: SpeechEngine;
   activeSentenceIndex: number | null;
   activeSentenceText: string | null;
   totalSentences: number;
