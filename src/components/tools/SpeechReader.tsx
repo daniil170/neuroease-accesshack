@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import { Pause, Play, Square, Volume2 } from "lucide-react";
 import { DEMO_TEXT_PRESETS } from "@/lib/presets";
-import type { SpeechScope, SpeechSpeed } from "@/lib/types";
+import type { SpeechEngine, SpeechScope, SpeechSpeed } from "@/lib/types";
 import { cn } from "@/lib/cn";
 import {
   Button,
@@ -15,9 +16,11 @@ import {
 
 export interface SpeechController {
   supported: boolean;
+  loading: boolean;
   speaking: boolean;
   paused: boolean;
   rate: SpeechSpeed;
+  engine: SpeechEngine;
   activeSentenceIndex: number | null;
   activeSentenceText: string | null;
   totalSentences: number;
@@ -36,19 +39,22 @@ export interface SpeechReaderProps {
 const SPEED_OPTIONS: SpeechSpeed[] = [0.8, 1.0, 1.25];
 
 /**
- * Monochrome Web Speech API player supporting active card or full-text narration,
- * 0.8x / 1.0x / 1.25x speeds, and live sentence highlighting.
+ * Monochrome hybrid Text-to-Speech player supporting ElevenLabs Neural Voice
+ * with automatic cached playback and smart System Voice fallback.
  */
 export function SpeechReader({
   text = DEMO_TEXT_PRESETS[0].text,
   activeCardText = null,
   speech,
 }: SpeechReaderProps) {
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const {
     supported,
+    loading,
     speaking,
     paused,
     rate,
+    engine,
     activeSentenceIndex,
     activeSentenceText,
     totalSentences,
@@ -72,21 +78,42 @@ export function SpeechReader({
     speak(targetText);
   };
 
+  const engineLabel =
+    engine === "elevenlabs"
+      ? "ElevenLabs Neural Voice"
+      : engine === "system"
+        ? "System Voice"
+        : "Neural + System TTS";
+
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <CardTitle>Text-to-Speech (Web Speech)</CardTitle>
+            <CardTitle>Text-to-Speech</CardTitle>
             <CardDescription>
-              Sentence-by-sentence narration with live phrase highlighting
+              Natural narration with in-memory cache and sentence highlighting
             </CardDescription>
           </div>
-          {speaking && totalSentences > 0 && activeSentenceIndex !== null && (
-            <span className="rounded-full border border-[#262626] bg-black px-2.5 py-1 font-mono text-[11px] tabular-nums text-white">
-              {activeSentenceIndex + 1}/{totalSentences}
+
+          <div className="flex items-center gap-2">
+            <span
+              className={cn(
+                "rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em]",
+                engine === "elevenlabs"
+                  ? "border-white bg-white text-black"
+                  : "border-[#262626] bg-black text-[#A3A3A3]"
+              )}
+            >
+              {engineLabel}
             </span>
-          )}
+
+            {speaking && totalSentences > 0 && activeSentenceIndex !== null && (
+              <span className="rounded-full border border-[#262626] bg-black px-2.5 py-1 font-mono text-[11px] tabular-nums text-white">
+                {activeSentenceIndex + 1}/{totalSentences}
+              </span>
+            )}
+          </div>
         </div>
       </CardHeader>
 
@@ -163,11 +190,18 @@ export function SpeechReader({
           <Button
             variant="primary"
             size="sm"
-            disabled={!supported || !targetText.trim()}
+            disabled={!supported || !targetText.trim() || loading}
+            aria-busy={loading}
             leadingIcon={<Play className="h-3.5 w-3.5" />}
             onClick={handlePlay}
           >
-            {speaking && paused ? "Resume" : speaking ? "Restart" : "Play"}
+            {loading
+              ? "Preparing…"
+              : speaking && paused
+                ? "Resume"
+                : speaking
+                  ? "Restart"
+                  : "Play"}
           </Button>
 
           <Button
@@ -183,7 +217,7 @@ export function SpeechReader({
           <Button
             variant="ghost"
             size="sm"
-            disabled={!supported || !speaking}
+            disabled={!supported || (!speaking && !loading)}
             leadingIcon={<Square className="h-3.5 w-3.5" />}
             onClick={stop}
           >
@@ -193,27 +227,48 @@ export function SpeechReader({
 
         <div
           aria-live="polite"
+          aria-busy={loading}
           className="rounded-xl border border-[#1F1F1F] bg-black px-3.5 py-2.5"
         >
-          <div className="flex items-center gap-2 mb-1">
-            <Volume2 className="h-3.5 w-3.5 text-[#A3A3A3]" aria-hidden="true" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A3A3A3]">
-              {speaking
-                ? paused
-                  ? "Paused"
-                  : "Speaking"
-                : "Ready to narrate"}
-            </span>
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <div className="flex items-center gap-2">
+              <Volume2
+                className="h-3.5 w-3.5 text-[#A3A3A3]"
+                aria-hidden="true"
+              />
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A3A3A3]">
+                {loading
+                  ? "Synthesizing neural audio"
+                  : speaking
+                    ? paused
+                      ? "Paused"
+                      : "Speaking"
+                    : "Ready to narrate"}
+              </span>
+            </div>
+
+            {loading && (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "h-1.5 w-8 rounded-full bg-white/75",
+                  !prefersReducedMotion && "animate-pulse"
+                )}
+              />
+            )}
           </div>
+
           <p className="text-xs leading-relaxed text-white">
-            {activeSentenceText ??
-              "Press Play to hear the text read aloud with live sentence highlighting in the reader."}
+            {loading
+              ? "Fetching neural audio stream (automatically falls back to System Voice if offline)…"
+              : (activeSentenceText ??
+                "Press Play to hear natural narration with synchronized sentence highlighting.")}
           </p>
         </div>
 
         {!supported && (
           <p className="text-xs text-[#A3A3A3]">
-            Web Speech API is not supported in this browser.
+            Audio playback and Web Speech API are not supported in this browser.
           </p>
         )}
       </div>
