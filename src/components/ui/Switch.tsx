@@ -80,7 +80,7 @@ export function Switch({
             "peer-focus-visible:outline-2 peer-focus-visible:outline-white peer-focus-visible:outline-offset-3",
             checked
               ? "border-white bg-white"
-              : "border-[#404040] bg-[#171717]"
+              : "border-[#595959] bg-[#171717]"
           )}
         >
           <span

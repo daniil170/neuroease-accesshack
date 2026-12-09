@@ -192,7 +192,7 @@ export function ChunkedCardsReader({
             <span>Предыдущая</span>
           </button>
 
-          <div className="flex items-center gap-1.5" aria-hidden="true">
+          <div className="hidden sm:flex items-center gap-1.5" aria-hidden="true">
             {chunks.slice(0, 12).map((_, idx) => (
               <span
                 key={idx}

@@ -30,7 +30,7 @@
 
   --ne-ink-primary: #ffffff;
   --ne-ink-secondary: #a3a3a3;
-  --ne-ink-muted: #737373;
+  --ne-ink-muted: #949494;
   --ne-ink-inverse: #000000;
 
   /* Focus & Accessibility */
@@ -180,7 +180,7 @@ body {
 
 .ne-range::-webkit-slider-runnable-track {
   block-size: var(--slider-track-size);
-  border: 1px solid #262626;
+  border: 1px solid #595959;
   border-radius: var(--slider-track-radius);
   background: linear-gradient(
     var(--slider-direction),
@@ -205,7 +205,7 @@ body {
 
 .ne-range::-moz-range-track {
   block-size: var(--slider-track-size);
-  border: 1px solid #262626;
+  border: 1px solid #595959;
   border-radius: var(--slider-track-radius);
   background: var(--slider-track-color);
 }
@@ -240,6 +240,68 @@ body {
     --slider-fill-color: Highlight;
     --slider-track-color: Canvas;
     --slider-thumb-color: Highlight;
+  }
+}
+
+/* Native Top-Layer Dialog Animation (Safe for Reduced Motion) */
+.ne-dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.2s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ne-dialog {
+    transform: scale(0.96);
+  }
+}
+
+.ne-dialog[open] {
+  opacity: 1;
+}
+
+@starting-style {
+  .ne-dialog[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ne-dialog[open] {
+    transform: scale(1);
+  }
+
+  @starting-style {
+    .ne-dialog[open] {
+      transform: scale(0.96);
+    }
+  }
+}
+
+.ne-dialog::backdrop {
+  background-color: rgb(0 0 0 / 0);
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.2s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+.ne-dialog[open]::backdrop {
+  background-color: rgb(0 0 0 / 0.78);
+}
+
+@starting-style {
+  .ne-dialog[open]::backdrop {
+    background-color: rgb(0 0 0 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ne-dialog,
+  .ne-dialog::backdrop {
+    transition-duration: 0.08s;
   }
 }
 
