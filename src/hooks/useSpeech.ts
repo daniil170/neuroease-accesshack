@@ -31,12 +31,15 @@ export function useSpeech() {
   }, [supported]);
 
   const speak = useCallback(
-    (text: string, lang = "ru-RU") => {
+    (text: string, lang?: string) => {
       if (!supported || !text.trim()) return;
       window.speechSynthesis.cancel();
 
+      const resolvedLang =
+        lang ?? (/[\u0400-\u04FF]/.test(text) ? "ru-RU" : "en-US");
+
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = lang;
+      utterance.lang = resolvedLang;
       utterance.rate = rate;
       utterance.onstart = () => {
         setSpeaking(true);

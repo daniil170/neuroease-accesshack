@@ -3,26 +3,39 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RotateCcw, SlidersHorizontal } from "lucide-react";
 import { NeuroEaseLogo, SplashIntro } from "@/components/brand";
-import { ReaderViewport, SensoryThemeBar } from "@/components/reader";
+import {
+  ReaderViewport,
+  SensoryControlBar,
+  TextInputArea,
+} from "@/components/reader";
 import { NoiseGenerator, SpeechReader, TaskDecomposer } from "@/components/tools";
 import { Button, Card, CardDescription, CardHeader, CardTitle } from "@/components/ui";
 import { useSensorySettings } from "@/hooks";
 import { cn } from "@/lib/cn";
-import { SENSORY_PRESETS } from "@/lib/presets";
+import { DEMO_TEXT_PRESETS, SENSORY_PRESETS } from "@/lib/presets";
 
 /**
  * Primary NeuroEase monochrome workspace shell housing the splash intro,
- * sensory calibration controls, cognitive reader, and assistive tools.
+ * cognitive text input, sensory adaptation panel, reader modes, and focus tools.
  */
 export function NeuroEaseWorkspace() {
   const [showSplash, setShowSplash] = useState(true);
+  const [sourceText, setSourceText] = useState<string>(DEMO_TEXT_PRESETS[0].text);
+  const [resetToken, setResetToken] = useState(0);
+
   const { settings, updateSetting, applyPreset, resetSettings } =
     useSensorySettings();
+
   const mainHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const wasSplashVisibleRef = useRef(true);
 
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
+  }, []);
+
+  const handleLoadPresetText = useCallback((nextText: string) => {
+    setSourceText(nextText);
+    setResetToken((prev) => prev + 1);
   }, []);
 
   useEffect(() => {
@@ -88,7 +101,7 @@ export function NeuroEaseWorkspace() {
           >
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full border border-[#262626] bg-[#0A0A0A] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A3A3A3]">
-                Monochrome Accessibility System
+                Cognitive Reader Engine
               </span>
             </div>
 
@@ -98,14 +111,13 @@ export function NeuroEaseWorkspace() {
               tabIndex={-1}
               className="max-w-3xl text-2xl font-semibold tracking-[-0.025em] text-white text-balance sm:text-4xl focus:outline-none"
             >
-              Спокойная когнитивная среда для чтения, фокуса и декомпозиции
+              Когнитивная адаптация любого текста без визуального шума
             </h1>
 
             <p className="max-w-[65ch] text-sm leading-relaxed text-[#A3A3A3] text-pretty sm:text-base">
-              Строгий монохромный интерфейс без визуального шума, мерцания и
-              лишних раздражителей. Настройте типографику OpenDyslexic,
-              Bionic-якоря, аудиомаскинг и разбиение задач под свой сенсорный
-              профиль.
+              Вставьте сложный документ или выберите готовый английский пример.
+              Настройте Bionic Reading, ширину колонки, линейку фокуса или
+              перейдите в карточный режим по 1–2 предложения.
             </p>
 
             <div
@@ -118,8 +130,10 @@ export function NeuroEaseWorkspace() {
                   settings.theme === (preset.settings.theme ?? settings.theme) &&
                   settings.fontProfile ===
                     (preset.settings.fontProfile ?? settings.fontProfile) &&
-                  settings.bionicEnabled ===
-                    (preset.settings.bionicEnabled ?? settings.bionicEnabled);
+                  settings.bionicIntensity ===
+                    (preset.settings.bionicIntensity ?? settings.bionicIntensity) &&
+                  settings.readerMode ===
+                    (preset.settings.readerMode ?? settings.readerMode);
 
                 return (
                   <button
@@ -151,39 +165,44 @@ export function NeuroEaseWorkspace() {
             </div>
           </section>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.3fr_1fr] lg:items-start">
+          <TextInputArea
+            value={sourceText}
+            onChange={setSourceText}
+            onLoadPreset={handleLoadPresetText}
+          />
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.35fr_1fr] lg:items-start">
             <div className="flex flex-col gap-6">
+              <ReaderViewport
+                text={sourceText}
+                resetToken={resetToken}
+                settings={settings}
+                onModeChange={(mode) => updateSetting("readerMode", mode)}
+                onToggleFocusRuler={() =>
+                  updateSetting("focusRulerEnabled", !settings.focusRulerEnabled)
+                }
+              />
+
               <Card>
                 <CardHeader>
-                  <CardTitle>Калибровка когнитивного ридера</CardTitle>
+                  <CardTitle>Панель сенсорной адаптации</CardTitle>
                   <CardDescription>
-                    Параметры поверхности чтения, шрифта и Bionic Reading
-                    сохраняются локально
+                    Все параметры автоматически сохраняются в localStorage
                   </CardDescription>
                 </CardHeader>
-                <SensoryThemeBar
+                <SensoryControlBar
                   settings={settings}
                   onUpdate={updateSetting}
                 />
               </Card>
-
-              <ReaderViewport
-                settings={settings}
-                onToggleMode={() =>
-                  updateSetting(
-                    "readerMode",
-                    settings.readerMode === "cards" ? "scroll" : "cards"
-                  )
-                }
-              />
             </div>
 
             <aside
               aria-label="Инструменты концентрации"
               className="flex flex-col gap-6"
             >
+              <SpeechReader text={sourceText} />
               <NoiseGenerator />
-              <SpeechReader />
               <TaskDecomposer />
             </aside>
           </div>
@@ -193,7 +212,7 @@ export function NeuroEaseWorkspace() {
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-[#A3A3A3] sm:px-6">
             <span>NeuroEase (LumenFlow) · Hack4Service: AccessHack</span>
             <span className="font-mono">
-              WCAG Focus · OpenDyslexic · Reduced Motion Ready
+              Bionic Engine · Stream &amp; Chunked Modes · OpenDyslexic
             </span>
           </div>
         </footer>
