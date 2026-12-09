@@ -1,0 +1,55 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Testing & Reports
+/coverage
+/playwright-report
+/test-results
+
+# Next.js & Build Outputs
+/.next/
+/out/
+/build
+/.turbo
+
+# Environment Variables
+.env*
+!.env.example
+
+# Debug Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Platform & Deployment
+.vercel
+.wrangler
+
+# macOS & OS Artifacts
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+*.pem
+
+# Editors & IDEs
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
