@@ -65,7 +65,7 @@ export function NeuroEaseLogo({
       xmlns="http://www.w3.org/2000/svg"
       className={cn("shrink-0 text-white", className)}
       role={decorative ? undefined : "img"}
-      aria-label={decorative ? undefined : "Логотип NeuroEase"}
+      aria-label={decorative ? undefined : "NeuroEase logo"}
       aria-hidden={decorative ? true : undefined}
     >
       {showFrame &&

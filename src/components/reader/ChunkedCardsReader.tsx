@@ -13,6 +13,7 @@ export interface ChunkedCardsReaderProps {
   settings: SensorySettings;
   activeSpokenSentence?: string | null;
   onActiveCardChange?: (cardText: string | null) => void;
+  onCardTurn?: () => void;
 }
 
 const CARD_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -26,6 +27,7 @@ export function ChunkedCardsReader({
   settings,
   activeSpokenSentence = null,
   onActiveCardChange,
+  onCardTurn,
 }: ChunkedCardsReaderProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const chunks = useMemo(() => splitIntoSemanticChunks(text), [text]);
@@ -43,15 +45,17 @@ export function ChunkedCardsReader({
 
   const goPrev = useCallback(() => {
     if (safeIndex <= 0) return;
+    onCardTurn?.();
     setDirection(-1);
     setIndexState(safeIndex - 1);
-  }, [safeIndex]);
+  }, [onCardTurn, safeIndex]);
 
   const goNext = useCallback(() => {
     if (safeIndex >= total - 1) return;
+    onCardTurn?.();
     setDirection(1);
     setIndexState(safeIndex + 1);
-  }, [safeIndex, total]);
+  }, [onCardTurn, safeIndex, total]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -94,9 +98,7 @@ export function ChunkedCardsReader({
             className="font-mono text-xs uppercase tracking-[0.12em] tabular-nums"
             style={{ color: "var(--reader-muted)" }}
           >
-            {total > 0
-              ? `Карточка ${safeIndex + 1} из ${total}`
-              : "Нет карточек"}
+            {total > 0 ? `Card ${safeIndex + 1} of ${total}` : "No cards"}
           </span>
 
           <span
@@ -109,7 +111,7 @@ export function ChunkedCardsReader({
 
         <div
           role="progressbar"
-          aria-label="Прогресс чтения по карточкам"
+          aria-label="Card reading progress"
           aria-valuemin={0}
           aria-valuemax={Math.max(1, total)}
           aria-valuenow={total === 0 ? 0 : safeIndex + 1}
@@ -129,10 +131,10 @@ export function ChunkedCardsReader({
       <div className="relative min-h-48 flex items-center justify-center py-4">
         {total === 0 ? (
           <p className="text-sm" style={{ color: "var(--reader-muted)" }}>
-            Добавьте текст выше, чтобы разбить его на спокойные смысловые карточки.
+            Add text above to break it into calm, single-idea cards.
           </p>
         ) : (
-          <AnimatePresence mode="wait" custom={direction}>
+          <AnimatePresence mode="wait" custom={direction} initial={false}>
             <motion.article
               key={`${safeIndex}-${chunks[safeIndex]?.slice(0, 16)}`}
               custom={direction}
@@ -152,10 +154,7 @@ export function ChunkedCardsReader({
                   ? { duration: 0.14 }
                   : { duration: 0.24, ease: CARD_EASE }
               }
-              className={cn(
-                "w-full max-w-[60ch] text-pretty",
-                fontClass
-              )}
+              className={cn("w-full max-w-[60ch] text-pretty", fontClass)}
               style={{
                 fontSize: `${settings.fontSizePx}px`,
                 lineHeight: settings.lineHeight,
@@ -189,7 +188,7 @@ export function ChunkedCardsReader({
             }}
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Предыдущая</span>
+            <span>Previous</span>
           </button>
 
           <div className="hidden sm:flex items-center gap-1.5" aria-hidden="true">
@@ -218,7 +217,7 @@ export function ChunkedCardsReader({
               color: "var(--reader-fg)",
             }}
           >
-            <span>Следующая</span>
+            <span>Next</span>
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>

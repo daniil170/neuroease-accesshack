@@ -28,7 +28,7 @@ export function NoiseGenerator() {
       className="rounded-3xl border border-[#262626] bg-[#0A0A0A] p-4 sm:p-5"
     >
       <h2 id="noise-generator-heading" className="visually-hidden">
-        Генератор фонового шума
+        Background Noise Generator
       </h2>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#262626] bg-black px-3.5 py-2.5">
         <div className="flex items-center gap-2.5">
@@ -49,11 +49,11 @@ export function NoiseGenerator() {
           </span>
           <div className="flex flex-col">
             <span className="text-xs font-medium text-white">
-              Аудиомаскинг
+              Audio Masking
             </span>
             <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A3A3A3]">
               {mode === "off"
-                ? "Тишина"
+                ? "Silent"
                 : mode === "brown"
                   ? "Brown Noise"
                   : "Pink Noise"}
@@ -86,7 +86,7 @@ export function NoiseGenerator() {
 
         <div
           role="group"
-          aria-label="Режим фонового шума"
+          aria-label="Background noise mode"
           className="inline-flex rounded-full border border-[#262626] bg-[#0A0A0A] p-0.5"
         >
           {NOISE_MODES.map((item) => {
@@ -113,7 +113,7 @@ export function NoiseGenerator() {
 
       <div className="mt-4 px-1">
         <Slider
-          label="Громкость шума"
+          label="Noise Volume"
           min={0}
           max={1}
           step={0.02}

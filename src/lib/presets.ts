@@ -24,21 +24,21 @@ export const READER_THEME_META: Record<
   void: {
     label: "Pure Black",
     hex: "#000000",
-    description: "Максимальный контраст без лишних полутонов",
+    description: "Maximum OLED contrast without visual glare",
     swatch: "#000000",
     swatchBorder: "#404040",
   },
   charcoal: {
     label: "Soft Charcoal",
     hex: "#141414",
-    description: "Мягкий графитовый фон для снижения резкости границ",
+    description: "Soft dark surface to ease harsh contrast boundaries",
     swatch: "#141414",
     swatchBorder: "#404040",
   },
   paper: {
     label: "Warm Paper",
     hex: "#F4F1EA",
-    description: "Тёплая бумага с тёмным текстом для снижения зрительного стресса",
+    description: "Matte warm paper with dark ink to reduce visual stress",
     swatch: "#F4F1EA",
     swatchBorder: "#B8B0A0",
   },
@@ -72,9 +72,9 @@ Verify rotation readiness by running the dry-run validation command against the 
 export const SENSORY_PRESETS: SensoryPreset[] = [
   {
     id: "adhd-focus",
-    name: "СДВГ-фокус",
-    audience: "СДВГ",
-    description: "Сильный Bionic-режим, ширина 60ch и карточная подача.",
+    name: "ADHD Focus",
+    audience: "ADHD",
+    description: "Strong Bionic anchors, 60ch column measure, and chunked cards.",
     settings: {
       theme: "void",
       fontProfile: "sans",
@@ -86,9 +86,9 @@ export const SENSORY_PRESETS: SensoryPreset[] = [
   },
   {
     id: "dyslexia-comfort",
-    name: "Дислексия-комфорт",
-    audience: "Дислексия",
-    description: "OpenDyslexic, Warm Paper (#F4F1EA) и расширенный интерлиньяж.",
+    name: "Dyslexia Comfort",
+    audience: "Dyslexia",
+    description: "OpenDyslexic typeface, Warm Paper (#F4F1EA), and generous spacing.",
     settings: {
       theme: "paper",
       fontProfile: "dyslexic",
@@ -101,9 +101,9 @@ export const SENSORY_PRESETS: SensoryPreset[] = [
   },
   {
     id: "sensory-calm",
-    name: "Сенсорный покой",
-    audience: "РАС",
-    description: "Soft Charcoal (#141414), спокойный шрифт и линейка фокуса.",
+    name: "Sensory Calm",
+    audience: "Autism / Sensory",
+    description: "Soft Charcoal (#141414), calm typography, and Focus Ruler.",
     settings: {
       theme: "charcoal",
       fontProfile: "sans",

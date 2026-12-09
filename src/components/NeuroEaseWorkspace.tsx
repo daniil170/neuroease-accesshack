@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Keyboard, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { NeuroEaseLogo, SplashIntro } from "@/components/brand";
 import {
@@ -17,39 +23,93 @@ import {
   CardTitle,
   KeyboardShortcutsModal,
 } from "@/components/ui";
-import { useSensorySettings } from "@/hooks";
+import { useSensorySettings, useSpeech } from "@/hooks";
 import { cn } from "@/lib/cn";
 import { DEMO_TEXT_PRESETS, SENSORY_PRESETS } from "@/lib/presets";
 
+const SPLASH_SEEN_KEY = "neuroease:splash-seen:v1";
+const splashListeners = new Set<() => void>();
+
+function subscribeSplashStore(listener: () => void): () => void {
+  splashListeners.add(listener);
+  return () => {
+    splashListeners.delete(listener);
+  };
+}
+
+function getSplashSeenSnapshot(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    return window.sessionStorage.getItem(SPLASH_SEEN_KEY) === "1";
+  } catch {
+    return true;
+  }
+}
+
+function getSplashSeenServerSnapshot(): boolean {
+  // Keep SSR and initial Lighthouse parse unobstructed before client session check
+  return true;
+}
+
+function setSplashSeenStorage(seen: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (seen) {
+      window.sessionStorage.setItem(SPLASH_SEEN_KEY, "1");
+    } else {
+      window.sessionStorage.removeItem(SPLASH_SEEN_KEY);
+    }
+  } catch {
+    // Ignore restricted storage environments
+  }
+  splashListeners.forEach((listener) => listener());
+}
+
 /**
- * Primary NeuroEase monochrome workspace shell housing the splash intro,
+ * Primary NeuroEase monochrome workspace shell housing the once-per-session splash intro,
  * cognitive text input, sensory adaptation panel, reader/breakdown modes,
  * Web Audio noise generator, and Web Speech synthesis.
  */
 export function NeuroEaseWorkspace() {
-  const [showSplash, setShowSplash] = useState(true);
+  const splashSeen = useSyncExternalStore(
+    subscribeSplashStore,
+    getSplashSeenSnapshot,
+    getSplashSeenServerSnapshot
+  );
+  const showSplash = !splashSeen;
+
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [sourceText, setSourceText] = useState<string>(DEMO_TEXT_PRESETS[0].text);
   const [resetToken, setResetToken] = useState(0);
   const [activeCardText, setActiveCardText] = useState<string | null>(null);
-  const [activeSpokenSentence, setActiveSpokenSentence] = useState<
-    string | null
-  >(null);
 
   const { settings, updateSetting, applyPreset, resetSettings } =
     useSensorySettings();
+  const speech = useSpeech();
 
   const mainHeadingRef = useRef<HTMLHeadingElement | null>(null);
-  const wasSplashVisibleRef = useRef(true);
+  const wasSplashVisibleRef = useRef(false);
 
   const handleSplashComplete = useCallback(() => {
-    setShowSplash(false);
+    setSplashSeenStorage(true);
   }, []);
 
-  const handleLoadPresetText = useCallback((nextText: string) => {
-    setSourceText(nextText);
-    setResetToken((prev) => prev + 1);
+  const handleReplayIntro = useCallback(() => {
+    setSplashSeenStorage(false);
   }, []);
+
+  const handleSourceTextChange = useCallback(
+    (nextText: string) => {
+      speech.stop();
+      setSourceText(nextText);
+      setResetToken((prev) => prev + 1);
+    },
+    [speech]
+  );
+
+  const handleCardTurn = useCallback(() => {
+    speech.stop();
+  }, [speech]);
 
   useEffect(() => {
     if (wasSplashVisibleRef.current && !showSplash) {
@@ -108,7 +168,7 @@ export function NeuroEaseWorkspace() {
             </div>
 
             <nav
-              aria-label="Действия рабочей области"
+              aria-label="Workspace actions"
               className="flex items-center gap-2"
             >
               <Button
@@ -117,15 +177,15 @@ export function NeuroEaseWorkspace() {
                 onClick={resetSettings}
                 leadingIcon={<SlidersHorizontal className="h-3.5 w-3.5" />}
               >
-                Сброс
+                Reset
               </Button>
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setShowSplash(true)}
+                onClick={handleReplayIntro}
                 leadingIcon={<RotateCcw className="h-3.5 w-3.5" />}
               >
-                Повторить интро
+                Replay Intro
               </Button>
             </nav>
           </div>
@@ -151,18 +211,18 @@ export function NeuroEaseWorkspace() {
               tabIndex={-1}
               className="max-w-3xl text-2xl font-semibold tracking-[-0.025em] text-white text-balance sm:text-4xl focus:outline-none"
             >
-              Когнитивная адаптация, аудиомаскинг и декомпозиция без перегруза
+              Cognitive adaptation, audio masking, and task breakdown without overload
             </h1>
 
             <p className="max-w-[65ch] text-sm leading-relaxed text-[#A3A3A3] text-pretty sm:text-base">
-              Настройте чтение под свой сенсорный профиль, включите синтез
-              коричневого или розового шума, прослушайте текст с подсветкой фраз
-              или разбейте сложное ТЗ на спокойные микро-шаги.
+              Tailor reading to your sensory profile, synthesize calming brown
+              or pink noise, listen with synchronized sentence highlighting, or
+              break dense briefs into gentle micro-steps.
             </p>
 
             <div
               role="group"
-              aria-label="Быстрые сенсорные пресеты"
+              aria-label="Quick sensory presets"
               className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-3"
             >
               {SENSORY_PRESETS.map((preset) => {
@@ -208,8 +268,8 @@ export function NeuroEaseWorkspace() {
 
           <TextInputArea
             value={sourceText}
-            onChange={setSourceText}
-            onLoadPreset={handleLoadPresetText}
+            onChange={handleSourceTextChange}
+            onLoadPreset={handleSourceTextChange}
           />
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.35fr_1fr] lg:items-start">
@@ -218,19 +278,20 @@ export function NeuroEaseWorkspace() {
                 text={sourceText}
                 resetToken={resetToken}
                 settings={settings}
-                activeSpokenSentence={activeSpokenSentence}
+                activeSpokenSentence={speech.activeSentenceText}
                 onModeChange={(mode) => updateSetting("readerMode", mode)}
                 onToggleFocusRuler={() =>
                   updateSetting("focusRulerEnabled", !settings.focusRulerEnabled)
                 }
                 onActiveCardChange={setActiveCardText}
+                onCardTurn={handleCardTurn}
               />
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Панель сенсорной адаптации</CardTitle>
+                  <CardTitle>Sensory Control Bar</CardTitle>
                   <CardDescription>
-                    Все параметры автоматически сохраняются в localStorage
+                    All settings are automatically saved to localStorage
                   </CardDescription>
                 </CardHeader>
                 <SensoryControlBar
@@ -241,14 +302,14 @@ export function NeuroEaseWorkspace() {
             </div>
 
             <aside
-              aria-label="Мультисенсорные инструменты"
+              aria-label="Multisensory focus tools"
               className="flex flex-col gap-6"
             >
               <NoiseGenerator />
               <SpeechReader
                 text={sourceText}
                 activeCardText={cardTextForSpeech}
-                onActiveSentenceChange={setActiveSpokenSentence}
+                speech={speech}
               />
             </aside>
           </div>
@@ -269,7 +330,7 @@ export function NeuroEaseWorkspace() {
                 onClick={() => setShortcutsOpen(true)}
                 leadingIcon={<Keyboard className="h-3.5 w-3.5" />}
               >
-                <span>Горячие клавиши</span>
+                <span>Shortcuts</span>
                 <kbd className="ml-1.5 rounded border border-[#404040] bg-black px-1.5 py-0.5 font-mono text-[10px] text-white">
                   ?
                 </kbd>
