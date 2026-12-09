@@ -1,40 +1,54 @@
 "use client";
 
 import { useId } from "react";
-import { AlignLeft, Layers } from "lucide-react";
+import { AlignLeft, Layers, ListChecks } from "lucide-react";
 import type { ReaderMode, SensorySettings } from "@/lib/types";
 import { cn } from "@/lib/cn";
 import { ChunkedCardsReader } from "./ChunkedCardsReader";
 import { StreamReader } from "./StreamReader";
+import { TaskBreakdownMode } from "./TaskBreakdownMode";
 
 export interface ReaderViewportProps {
   text: string;
   resetToken: number;
   settings: SensorySettings;
+  activeSpokenSentence?: string | null;
   onModeChange: (mode: ReaderMode) => void;
   onToggleFocusRuler: () => void;
+  onActiveCardChange?: (cardText: string | null) => void;
 }
 
 /**
- * Isolated cognitive reading surface toggling cleanly between Stream Mode and Chunked Cards Mode.
+ * Isolated cognitive reading & task-breakdown surface toggling cleanly across
+ * Stream Mode, Chunked Cards Mode, and Micro-Steps (Task Breakdown Mode).
  */
 export function ReaderViewport({
   text,
   resetToken,
   settings,
+  activeSpokenSentence = null,
   onModeChange,
   onToggleFocusRuler,
+  onActiveCardChange,
 }: ReaderViewportProps) {
   const streamTabId = useId();
   const cardsTabId = useId();
+  const breakdownTabId = useId();
+
+  const activeTabId =
+    settings.readerMode === "stream"
+      ? streamTabId
+      : settings.readerMode === "cards"
+        ? cardsTabId
+        : breakdownTabId;
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
           role="tablist"
-          aria-label="Режим отображения текста"
-          className="inline-flex rounded-xl border border-[#262626] bg-[#0A0A0A] p-1"
+          aria-label="Режим когнитивной работы с текстом"
+          className="inline-flex flex-wrap rounded-xl border border-[#262626] bg-[#0A0A0A] p-1 gap-1"
         >
           <button
             id={streamTabId}
@@ -69,14 +83,29 @@ export function ReaderViewport({
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Chunked Cards (Карточки)</span>
           </button>
+
+          <button
+            id={breakdownTabId}
+            type="button"
+            role="tab"
+            aria-selected={settings.readerMode === "breakdown"}
+            onClick={() => onModeChange("breakdown")}
+            className={cn(
+              "relative inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 min-h-9 text-xs font-medium transition-colors duration-150 cursor-pointer",
+              settings.readerMode === "breakdown"
+                ? "border-white bg-white text-black after:absolute after:inset-x-3 after:bottom-0.5 after:border-b-2 after:border-current"
+                : "border-transparent text-[#A3A3A3] hover:text-white"
+            )}
+          >
+            <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Micro-Steps (Декомпозиция)</span>
+          </button>
         </div>
       </div>
 
       <section
         role="tabpanel"
-        aria-labelledby={
-          settings.readerMode === "stream" ? streamTabId : cardsTabId
-        }
+        aria-labelledby={activeTabId}
         data-reader-theme={settings.theme}
         className="rounded-2xl border p-6 sm:p-8 transition-colors duration-200"
         style={{
@@ -89,14 +118,19 @@ export function ReaderViewport({
           <StreamReader
             text={text}
             settings={settings}
+            activeSpokenSentence={activeSpokenSentence}
             onToggleFocusRuler={onToggleFocusRuler}
           />
-        ) : (
+        ) : settings.readerMode === "cards" ? (
           <ChunkedCardsReader
             key={resetToken}
             text={text}
             settings={settings}
+            activeSpokenSentence={activeSpokenSentence}
+            onActiveCardChange={onActiveCardChange}
           />
+        ) : (
+          <TaskBreakdownMode text={text} settings={settings} />
         )}
       </section>
     </div>

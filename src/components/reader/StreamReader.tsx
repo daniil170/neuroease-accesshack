@@ -4,11 +4,12 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import { ArrowDown, ArrowUp, Eye, EyeOff } from "lucide-react";
 import type { SensorySettings } from "@/lib/types";
 import { cn } from "@/lib/cn";
-import { BionicText } from "./BionicText";
+import { SpokenHighlightText } from "./SpokenHighlightText";
 
 export interface StreamReaderProps {
   text: string;
   settings: SensorySettings;
+  activeSpokenSentence?: string | null;
   onToggleFocusRuler: () => void;
 }
 
@@ -19,6 +20,7 @@ export interface StreamReaderProps {
 export function StreamReader({
   text,
   settings,
+  activeSpokenSentence = null,
   onToggleFocusRuler,
 }: StreamReaderProps) {
   const articleRef = useRef<HTMLDivElement | null>(null);
@@ -285,7 +287,12 @@ export function StreamReader({
         ) : (
           paragraphs.map((paragraph, index) => (
             <p key={`${index}-${paragraph.slice(0, 12)}`}>
-              <BionicText text={paragraph} intensity={settings.bionicIntensity} />
+              <SpokenHighlightText
+                text={paragraph}
+                intensity={settings.bionicIntensity}
+                activeSentence={activeSpokenSentence}
+                theme={settings.theme}
+              />
             </p>
           ))
         )}
